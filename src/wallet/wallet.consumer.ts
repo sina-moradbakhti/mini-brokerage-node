@@ -12,13 +12,13 @@ export class WalletConsumer {
   @RabbitSubscribe({
     exchange: 'main_exchange',
     routingKey: 'user.created',
-    queue: 'main_queue_v5',
+    queue: 'wallet_queue',
     queueOptions: {
       // ✅ must match rabbitmq.module.ts exactly
       durable: true,
       arguments: {
         'x-dead-letter-exchange': 'dlx_exchange',
-        'x-dead-letter-routing-key': 'user.retry',
+        'x-dead-letter-routing-key': 'wallet.retry',
       },
     },
   })
@@ -28,7 +28,7 @@ export class WalletConsumer {
   ) {
     const retryCount =
       amqpMsg.properties.headers?.['x-death']?.find(
-        (x) => x.queue === 'main_queue_v5',
+        (x) => x.queue === 'wallet_queue',
       )?.count ?? 0;
 
     console.log('Retry Count:', retryCount);
@@ -37,7 +37,7 @@ export class WalletConsumer {
       console.log('🔥 processing', data);
       await this.walletService.createWallet(data.userId, retryCount);
     } catch (err) {
-      console.log('❌ Failed → sending to retry queue', err);
+      console.log('❌ Failed → sending to retry queue');
       return new Nack(false);
     }
   }
