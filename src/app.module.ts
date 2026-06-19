@@ -8,7 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { WalletModule } from './wallet/wallet.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { RedisModule } from '@nestjs-modules/ioredis';
-import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
+import { MyRabbitMQModule } from './rabbitmq/rabbitmq.module';
 
 @Module({
   imports: [
@@ -24,7 +24,7 @@ import { RabbitMQModule } from './rabbitmq/rabbitmq.module';
       url: 'redis://localhost:6379',
     }),
     WalletModule,
-    RabbitMQModule,
+    MyRabbitMQModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -4,10 +4,11 @@ import { WalletService } from './wallet.service';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
 import { WalletConsumer } from './wallet.consumer';
+import { MyRabbitMQModule } from 'src/rabbitmq/rabbitmq.module';
 
 @Module({
-  imports: [PrismaModule, JwtModule],
-  controllers: [WalletController, WalletConsumer],
-  providers: [WalletService],
+  imports: [PrismaModule, JwtModule, MyRabbitMQModule],
+  controllers: [WalletController],
+  providers: [WalletService, WalletConsumer],
 })
 export class WalletModule {}

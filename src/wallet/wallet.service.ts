@@ -1,7 +1,6 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { DepositDto } from './dto/deposit.dto';
-// import { OnEvent } from '@nestjs/event-emitter';
 import { InjectRedis } from '@nestjs-modules/ioredis';
 import Redis from 'ioredis';
 
@@ -184,19 +183,24 @@ export class WalletService {
   //   }
   // }
 
-  private createWalletAttempt = 0;
-  async createWallet(userId: string) {
-    this.createWalletAttempt++;
+  async createWallet(userId: string, retryCount: number) {
+    // ✅ idempotency — wallet already exists, skip silently
+    const existing = await this.prisma.wallet.findUnique({ where: { userId } });
+    if (existing) {
+      console.log('⚠️ Wallet already exists, skipping');
+      return existing;
+    }
 
-    console.log(`🧪 createWallet attempt: ${this.createWalletAttempt}`);
+    console.log(`🧪 createWallet attempt: ${retryCount}`);
 
     // ❌ دو بار اول fail
-    if (this.createWalletAttempt < 3) {
+    if (retryCount < 3) {
       console.log('💥 Simulated failure');
       throw new Error('Simulated wallet creation error');
     }
 
     // ✅ بار سوم موفق
+    console.log('✅ Wallet created');
     return this.prisma.wallet.create({
       data: {
         userId,

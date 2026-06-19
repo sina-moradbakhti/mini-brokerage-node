@@ -2,17 +2,14 @@ import { Injectable, BadRequestException, Inject } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { ClientProxy } from '@nestjs/microservices';
-// import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
-    // private eventEmitter: EventEmitter2,
-    @Inject('RABBITMQ_SERVICE')
-    private readonly client: ClientProxy,
+    private readonly amqpConnection: AmqpConnection,
   ) {}
 
   async register(email: string, password: string) {
@@ -31,11 +28,7 @@ export class AuthService {
       },
     });
 
-    // this.eventEmitter.emit('user.created', {
-    //   userId: user.id,
-    //   email: user.email,
-    // });
-    await this.client.emit('user.created', {
+    await this.amqpConnection.publish('main_exchange', 'user.created', {
       userId: user.id,
       email: user.email,
     });

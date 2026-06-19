@@ -4,14 +4,14 @@ import { AuthController } from './auth.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { RabbitMQModule } from 'src/rabbitmq/rabbitmq.module';
+import { MyRabbitMQModule } from 'src/rabbitmq/rabbitmq.module';
 
 @Module({
   providers: [AuthService],
   controllers: [AuthController],
   imports: [
     PrismaModule,
-    RabbitMQModule,
+    MyRabbitMQModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
